@@ -1,20 +1,26 @@
+<!-- HTML5 document declaration browser ko page format batati hai. -->
 <!DOCTYPE html>
+<!-- Page ki language English set karta hai. -->
 <html lang="en">
 <head>
+    <!-- Text ke liye UTF-8 encoding use karta hai. -->
     <meta charset="UTF-8">
+    <!-- Mobile browser par page ki width aur zoom sahi rakhta hai. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Browser tab par website ka naam dikhata hai. -->
     <title>The Coffee Club</title>
 
-    <!-- Bootstrap CSS -->
+    <!-- Bootstrap ke ready-made layout aur component styles load karta hai. -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Google Font -->
+    <!-- Website ke heading aur body fonts load karta hai. -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-
+    <!-- Landing page ke apne styles load karta hai. -->
     <link href="style.css" rel="stylesheet">
 </head>
 <body>
 
 <!-- NAVBAR -->
+<!-- Menu navigation aur page sections ke links dikhata hai. -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
   <div class="container-fluid px-4">
     <a class="navbar-brand fw-bold" href="#">The Coffee Club</a>
@@ -45,6 +51,7 @@
 </nav>
 
 <!-- HERO CAROUSEL -->
+<!-- Cafe ke hero images ko slides mein dikhata hai. -->
 <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel">
   <div class="carousel-indicators">
     <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
@@ -78,6 +85,7 @@
 </div>
 
 <!-- MENU SECTION -->
+<!-- Products yahan JavaScript ke zariye cards ki shakal mein add hote hain. -->
 <section class="menu-section" id="menu">
   <div class="container">
     <div class="text-center mb-5">
@@ -86,6 +94,7 @@
     </div>
     <div class="row g-4 justify-content-center" id="product-list"></div>
     <p class="text-danger text-center" id="menu-error"></p>
+    <!-- JavaScript is template ko har product card banane ke liye clone karega. -->
     <template id="product-card">
       <div class="col-6 col-md-4 col-lg-3">
         <div class="card menu-cat-card h-100">
@@ -102,6 +111,7 @@
 </section>
 
 <!-- OUR STORY SECTION -->
+<!-- Cafe ke bare mein maloomat aur tasveer dikhata hai. -->
 <section class="story-section" id="story">
   <div class="container">
     <div class="row align-items-center g-5">
@@ -126,24 +136,30 @@
 </section>
 
 <!-- FOOTER -->
+<!-- Copyright aur meal timings website ke neeche dikhata hai. -->
 <footer class="bg-dark text-light text-center py-4" id="contact">
   <p class="mb-1">&copy; 2026 The Coffee Club. All rights reserved.</p>
   <p class="mb-0 small">Breakfast • Lunch • Dinner &nbsp;&nbsp; <a href="#menu"></a></p>
 </footer>
 
-<!-- Bootstrap JS -->
+<!-- Bootstrap ka JavaScript carousel aur navbar ko interactive banata hai. -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+  // Product cards aur error text dikhane ke HTML elements hasil karta hai.
   const productList = document.getElementById('product-list');
   const productCard = document.getElementById('product-card');
   const menuError = document.getElementById('menu-error');
 
+  // Backend se menu products fetch karke cards tayyar karta hai.
   fetch('http://localhost:3000/add_product')
     .then((response) => {
+      // HTTP response kamyab na ho to error throw karta hai.
       if (!response.ok) throw new Error('Unable to load menu.');
+      // Response body ko JSON data mein convert karta hai.
       return response.json();
     })
     .then((products) => {
+      // Har product ke liye template clone karke details bhar deta hai.
       products.forEach((product) => {
         const card = productCard.content.cloneNode(true);
         const image = card.querySelector('[data-image]');
@@ -156,6 +172,7 @@
       });
     })
     .catch((error) => {
+      // Fetch fail ho to console mein error aur page par user message dikhata hai.
       console.error('Error fetching menu products:', error);
       menuError.textContent = 'Unable to load menu. Start the backend and try again.';
     });

@@ -1,3 +1,4 @@
+// Rider signup API aur form validation/navigation helpers import hain.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -5,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { signupRider } from '../../services/api';
 
+// Signup fields check karta hai aur dono password barabar hone chahiye.
 const signupSchema = z.object({
   name: z.string().trim().min(1, 'Full name is required.'),
   email: z.email('Enter a valid email address.'),
@@ -15,19 +17,25 @@ const signupSchema = z.object({
   path: ['confirmPassword'],
 });
 
+// Naya rider account create karne ka signup form.
 function RiderSignup() {
+  // Login par wapas jane, password show/hide aur result message ke helpers.
   const navigate = useNavigate();
   const [showPasswords, setShowPasswords] = useState(false);
   const [message, setMessage] = useState(null);
+  // Form inputs ko signup schema se validate karta hai.
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(signupSchema),
   });
 
+  // Valid details backend ko bhej kar rider account banata hai.
   async function handleSignup(data) {
     try {
+      // Signup request bhej kar server ka result message dikhata hai.
       const result = await signupRider(data);
       setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
+      // Signup fail ho to backend ka ya default error message dikhata hai.
       setMessage({
         type: 'danger',
         text: error.response?.data?.message || 'Unable to create rider account.',
@@ -35,6 +43,7 @@ function RiderSignup() {
     }
   }
 
+  // Rider ke naam, email, password aur confirm password fields render karta hai.
   return (
     <div className="admin-card auth-card mx-auto mb-4">
       <button type="button" className="btn btn-outline-secondary btn-sm auth-back-button" onClick={() => navigate(-1)}>

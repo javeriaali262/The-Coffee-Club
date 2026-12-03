@@ -1,21 +1,25 @@
+// Product update, product list aur form validation ke helpers import hain.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { adminUpdateProductAxiosFunction, getProduct } from '../../services/api';
 
-// Require a product, price, and quantity before updating.
+// Product select aur valid price/stock diye baghair update rokta hai.
 const updateProductSchema = z.object({
   productId: z.string().min(1, 'Select a product.'),
   price: z.string().min(1, 'Price is required.').refine((value) => Number(value) > 0, 'Price must be greater than 0.'),
   quantity: z.string().min(1, 'Quantity is required.').refine((value) => Number.isInteger(Number(value)) && Number(value) >= 0, 'Quantity must be a whole number of 0 or more.'),
 });
 
+// Admin ko product ki price aur stock update karne deta hai.
 function AdminUpdateProduct() {
+  // Product list, load error aur update result dikhane ki states.
   const [products, setProducts] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [message, setMessage] = useState(null);
 
+  // Page pehli dafa khulne par products backend se load karta hai.
   useEffect(() => {
     async function loadProducts() {
       try {
@@ -31,7 +35,7 @@ function AdminUpdateProduct() {
     loadProducts();
   }, []);
 
-  // Keep the optional fields blank initially and validate submitted values.
+  // Form fields ko khaali shuru karta aur submit par Zod se validate karta hai.
   const {
     register,
     handleSubmit,
@@ -42,13 +46,16 @@ function AdminUpdateProduct() {
     defaultValues: { price: '', quantity: '' },
   });
 
+  // Chune hue product ki nayi price aur stock backend ko bhejta hai.
   async function handleProductUpdate(data) {
     try {
+      // Numeric values ke saath product update request bhejta hai.
       const result = await adminUpdateProductAxiosFunction({
         productId: data.productId,
         productPrice: Number(data.price),
         productStock: Number(data.quantity),
       });
+      // Updated product ko screen ki list mein nayi details se replace karta hai.
       setProducts((currentProducts) =>
         currentProducts.map((product) =>
           product.productId === result.data.product.productId ? result.data.product : product
@@ -57,11 +64,13 @@ function AdminUpdateProduct() {
       setMessage({ type: 'success', text: result.data.message });
       reset();
     } catch (error) {
+      // Update fail ho to error log karke form par message dikhata hai.
       console.error('Error updating product:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to update product.' });
     }
   }
 
+  // Product selection, price, stock aur update result ka form render karta hai.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Admin: Update Product</h3>

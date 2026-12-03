@@ -1,8 +1,12 @@
+// Browser se backend ko HTTP requests bhejne ke liye Axios import hai.
 import axios from "axios";
+// Backend API ka base address yahan define hota hai.
 const apiBaseUrl = "http://localhost:3000";
 
+// Har request ke liye aik shared Axios client banata hai.
 const api = axios.create({ baseURL: apiBaseUrl });
 
+// Har request se pehle browser mein token ho to Authorization header mein lagata hai.
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) {
@@ -11,6 +15,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Response errors check karta hai; unauthorized user ka stale token saaf karta hai.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -30,22 +35,27 @@ api.interceptors.response.use(
 
 export { api };
 
+// Menu products ko backend se mangwata hai.
 export function getProduct() {
   return api.get("/add_product");//
 }// This function sends a GET request to the backend to retrieve the list of products.
 
+// Naya product aur uski image backend ko bhejta hai.
 export function adminAddProductAxiosFunction(data) {
   return api.post("/add_product", data);
 }
 
+// Product ki price aur stock backend par update karta hai.
 export function adminUpdateProductAxiosFunction(data) { //
   return api.put("/add_product/update", data);
 }
 
+// Product ID de kar us product ko backend se delete karwata hai.
 export function adminDeleteProductAxiosFunction(productId) {
   return api.delete("/add_product/delete", { data: { productId } });
 }
 
+// Customer, admin aur rider ke signup/login API requests.
 export function signupCustomer(data) {
   return api.post("/api/customers", data);
 }
@@ -70,6 +80,7 @@ export function loginRider(data) {
   return api.post("/api/riders/login", data);
 }
 
+// Admin ki profile update aur customer reservation/order APIs.
 export function updateAdminProfile(data) {
   return api.put("/api/admins/profile", data);
 }
@@ -90,6 +101,7 @@ export function getMyOrders() {
   return api.get("/api/customers/me/orders");
 }
 
+// Admin/rider ke orders aur rider assignment/status updates ki APIs.
 export function getOrders() {
   return api.get("/api/orders");
 }
@@ -118,6 +130,7 @@ export function dropOrder(orderId, data) {
   return api.put(`/api/orders/${orderId}/drop`, data);
 }
 
+// Customer feedback/complaints bhejne aur admin complaints update karne ki APIs.
 export function createFeedback(data) {
   return api.post("/api/feedback", data);
 }

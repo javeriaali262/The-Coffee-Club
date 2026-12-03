@@ -1,3 +1,4 @@
+// Orders/riders API aur status form validation ke helpers import hain.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -9,13 +10,15 @@ import {
   updateOrderStatus,
 } from '../../services/api';
 
-// Require an order and status selection before updating an order.
+// Order status badalne ke liye order aur naya status lazmi rakhta hai.
 const orderSchema = z.object({
   order: z.string().min(1, 'Select an order.'),
   status: z.string().min(1, 'Select an order status.'),
 });
 
+// Admin ko rider assign aur order status update karne deta hai.
 function AdminManageOrders() {
+  // Orders, riders, selected options aur success/error messages ka UI state.
   const [orders, setOrders] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [message, setMessage] = useState(null);
@@ -25,6 +28,7 @@ function AdminManageOrders() {
   const [selectedRiderId, setSelectedRiderId] = useState('');
   const [assignmentMessage, setAssignmentMessage] = useState(null);
 
+  // Page khulte hi orders aur riders dono ek saath load karta hai.
   useEffect(() => {
     async function loadOrders() {
       try {
@@ -42,10 +46,14 @@ function AdminManageOrders() {
     loadOrders();
   }, []);
 
+  // Chune hue order ko chune hue rider ke naam assign karta hai.
   async function handleRiderAssignment(event) {
+    // Form ka default page reload rokta hai.
     event.preventDefault();
     try {
+      // Order aur rider IDs backend ko bhej kar assignment save karta hai.
       const result = await assignRiderToOrder(selectedOrderId, selectedRiderId);
+      // Updated order ko screen ki existing list mein replace karta hai.
       setOrders((currentOrders) =>
         currentOrders.map((order) =>
           order.orderId === selectedOrderId ? result.data.order : order
@@ -53,6 +61,7 @@ function AdminManageOrders() {
       );
       setAssignmentMessage({ type: 'success', text: result.data.message });
     } catch (error) {
+      // Assignment fail ho to error message dikhata hai.
       console.error('Error assigning rider:', error);
       setAssignmentMessage({
         type: 'danger',
@@ -61,26 +70,31 @@ function AdminManageOrders() {
     }
   }
 
-  // Validate registered order fields before running the existing update action.
+  // Order status form ke fields validate karne ke liye React Hook Form set karta hai.
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({ resolver: zodResolver(orderSchema) });
 
+  // Chune hue order ka status backend par update karta hai.
   async function handleOrderUpdate(data) {
     try {
+      // Order ID aur naya status API ko bhejta hai.
       const result = await updateOrderStatus(data.order, data.status);
+      // Updated order ko list mein replace karta hai.
       setOrders((currentOrders) =>
         currentOrders.map((order) => order.orderId === data.order ? result.data.order : order)
       );
       setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
+      // Status update fail ho to error log aur message set karta hai.
       console.error('Error updating order status:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to update order status.' });
     }
   }
 
+  // Rider assignment aur order status forms dono render karta hai.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Admin: Manage Orders</h3>

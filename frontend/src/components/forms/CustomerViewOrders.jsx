@@ -1,11 +1,15 @@
+// Logged-in customer ke orders laane ke liye API helper import hai.
 import { useEffect, useState } from 'react';
 import { getMyOrders } from '../../services/api';
 
+// Customer ke apne orders ki table dikhata hai.
 function CustomerViewOrders() {
+  // Orders, error aur loading status ko UI mein istemal karne ke liye rakhta hai.
   const [orders, setOrders] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
 
+  // Page khulne par customer ke orders server se load karta hai.
   useEffect(() => {
     async function loadOrders() {
       try {
@@ -22,6 +26,7 @@ function CustomerViewOrders() {
     loadOrders();
   }, []);
 
+  // Loading, error, khaali list ya orders table mein se sahi view dikhata hai.
   return (
     <div className="admin-card mx-auto mb-4">
       <h3 className="mb-4">My Orders</h3>

@@ -1,19 +1,23 @@
+// Product list, delete request aur form validation ke helpers import hain.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { adminDeleteProductAxiosFunction, getProduct } from '../../services/api';
 
-// Require a selected product before allowing the delete action.
+// Delete karne se pehle user se product select karwata hai.
 const deleteProductSchema = z.object({
   productId: z.string().min(1, 'Select a product.'),
 });
 
+// Admin ko product choose karke delete karne deta hai.
 function AdminDeleteProduct() {
+  // Product list, load error aur delete result ka UI state.
   const [products, setProducts] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [message, setMessage] = useState(null);
 
+  // Page khulte hi product list backend se load karta hai.
   useEffect(() => {
     async function loadProducts() {
       try {
@@ -29,7 +33,7 @@ function AdminDeleteProduct() {
     loadProducts();
   }, []);
 
-  // Run Zod validation before calling the existing delete action.
+  // Delete action se pehle selected product ki validation karta hai.
   const {
     register,
     handleSubmit,
@@ -37,20 +41,25 @@ function AdminDeleteProduct() {
     formState: { errors },
   } = useForm({ resolver: zodResolver(deleteProductSchema) });
 
+  // Chuna hua product delete karke list se hata deta hai.
   async function handleDeleteProduct(data) {
     try {
+      // Selected product ID backend ko bhej kar delete karta hai.
       const result = await adminDeleteProductAxiosFunction(data.productId);
+      // Delete hone wale item ko screen ki list se bhi nikalta hai.
       setProducts((currentProducts) =>
         currentProducts.filter((product) => product.productId !== data.productId)
       );
       setMessage({ type: 'success', text: result.data.message });
       reset();
     } catch (error) {
+      // Delete fail ho to error log karke message dikhata hai.
       console.error('Error deleting product:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to delete product.' });
     }
   }
 
+  // Product selection, validation errors aur delete button ka form.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Admin: Delete Product</h3>

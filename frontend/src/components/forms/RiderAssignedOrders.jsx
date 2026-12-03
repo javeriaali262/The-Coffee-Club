@@ -1,11 +1,15 @@
+// Rider ke assigned orders load karne wala API helper import hai.
 import { useEffect, useState } from 'react';
 import { getAssignedRiderOrders } from '../../services/api';
 
+// Logged-in rider ke assigned orders ki list/table dikhata hai.
 function RiderAssignedOrders() {
+  // Assigned orders, loading status aur load error ko screen ke liye rakhta hai.
   const [orders, setOrders] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
 
+  // Page khulte hi rider ke orders backend se load karta hai.
   useEffect(() => {
     async function loadAssignedOrders() {
       try {
@@ -22,6 +26,7 @@ function RiderAssignedOrders() {
     loadAssignedOrders();
   }, []);
 
+  // Loading, error, empty message ya orders table mein se aik dikhata hai.
   return (
     <div className="admin-card mx-auto mb-4">
       <h3 className="mb-4">My Assigned Orders</h3>

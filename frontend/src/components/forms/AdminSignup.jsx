@@ -1,3 +1,4 @@
+// Signup form validation, page navigation aur API call ke helpers import hain.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -5,7 +6,7 @@ import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { signupAdmin } from '../../services/api';
 
-// Validate the signup details and make sure both password fields match.
+// Signup data check karta hai aur dono password barabar hone chahiye.
 const signupSchema = z.object({
   name: z.string().trim().min(1, 'Full name is required.'),
   email: z.email('Enter a valid email address.'),
@@ -16,27 +17,33 @@ const signupSchema = z.object({
   path: ['confirmPassword'],
 });
 
+// Naya admin account banane ka signup form.
 function AdminSignup() {
+  // Login page navigation, password show/hide aur result message ki state.
   const navigate = useNavigate();
   const [showPasswords, setShowPasswords] = useState(false);
   const [message, setMessage] = useState(null);
-  // Register the signup fields and expose Zod validation errors.
+  // Signup inputs ko form se jor kar Zod validation errors hasil karta hai.
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({ resolver: zodResolver(signupSchema) });
 
+  // Validated details backend ko bhej kar admin account create karta hai.
   async function handleSignup(data) {
     try {
+      // Signup request bhejta hai aur server ka message dikhata hai.
       const result = await signupAdmin(data);
       setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
+      // Request fail ho to error log karke user ko message dikhata hai.
       console.error('Error creating admin account:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to create admin account.' });
     }
   }
 
+  // Naam, email, password aur confirm password ke fields render karta hai.
   return (
     <div className="admin-card auth-card mx-auto mb-4">
       <button type="button" className="btn btn-outline-secondary btn-sm auth-back-button" onClick={() => navigate(-1)}>

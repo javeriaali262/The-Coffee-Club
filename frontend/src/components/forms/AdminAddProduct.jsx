@@ -1,20 +1,29 @@
+// Product add API ko call karne ke liye use hota hai.
 import { useState } from 'react';
 import { adminAddProductAxiosFunction } from '../../services/api';
 
+// Admin ke liye naya product form banata hai.
 function AdminAddProduct() {
+  // Success aur error messages screen par dikhane ke liye states.
   const [message, setMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
+  // Form submit karke product data aur image backend ko bhejta hai.
   async function handleProductSubmit(event) {
+    // Browser ka default page refresh rokta hai.
     event.preventDefault();
+    // Submit hue form ka reference leta hai.
     const form = event.currentTarget;
 
     try {
+      // Form ke text aur image fields ko API ke liye FormData mein bhejta hai.
       await adminAddProductAxiosFunction(new FormData(form));
+      // Kamyabi par fields saaf karke success message dikhata hai.
       form.reset();
       setErrorMessage('');
       setMessage('Product added successfully.');
     } catch (error) {
+      // Request fail ho to error log karke user ke liye message tayyar karta hai.
       console.error('Error adding product:', error);
       setMessage('');
       setErrorMessage(
@@ -28,6 +37,7 @@ function AdminAddProduct() {
     }
   }
 
+  // Product name, price, stock, category aur image ka form dikhata hai.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Admin: Add Product</h3>

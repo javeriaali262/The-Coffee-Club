@@ -1,11 +1,15 @@
+// Logged-in customer ki bookings lane wala API helper import hai.
 import { useEffect, useState } from 'react';
 import { getMyReservations } from '../../services/api';
 
+// Customer ki apni table reservations list karta hai.
 function CustomerViewReservations() {
+  // Reservation list, loading aur error ka UI state.
   const [reservations, setReservations] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
 
+  // Page load par customer ki reservations backend se mangwata hai.
   useEffect(() => {
     async function loadReservations() {
       try {
@@ -22,6 +26,7 @@ function CustomerViewReservations() {
     loadReservations();
   }, []);
 
+  // Loading, error, empty result ya reservations table dikhata hai.
   return (
     <div className="admin-card mx-auto mb-4">
       <h3 className="mb-4">My Reservations</h3>

@@ -1,10 +1,11 @@
+// Reservation API aur form validation ke helpers import hain.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { createReservation } from '../../services/api';
 
-// Require booking details and validate the guest count as a positive integer.
+// Booking fields check karta aur guests ki tadaad positive whole number rakhta hai.
 const reservationSchema = z.object({
   name: z.string().trim().min(1, 'Name is required.'),
   phone: z.string().trim().min(1, 'Phone number is required.'),
@@ -14,25 +15,31 @@ const reservationSchema = z.object({
   note: z.string().trim().min(1, 'Please enter a special request.'),
 });
 
+// Customer ko table booking request bhejne ka form deta hai.
 function CustomerReservation() {
+  // Booking ki kamyabi ya error message screen par dikhata hai.
   const [message, setMessage] = useState(null);
-  // Connect the reservation form to its Zod rules.
+  // Reservation ke inputs ko form se jor kar Zod se validate karta hai.
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({ resolver: zodResolver(reservationSchema) });
 
+  // Table booking details backend ko bhejta hai.
   async function handleReservationSubmit(data) {
     try {
+      // Validated booking request server ko bhejta hai.
       const result = await createReservation(data);
       setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
+      // Request fail ho to error log karke user ko message deta hai.
       console.error('Error booking table:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to book table.' });
     }
   }
 
+  // Naam, phone, date, time, guests aur special request ka form.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Customer: Table Reservation</h3>

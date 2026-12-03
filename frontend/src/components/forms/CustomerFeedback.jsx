@@ -1,35 +1,42 @@
+// Feedback API aur form validation ke helpers import hain.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { createFeedback } from '../../services/api';
 
-// Require a name, rating, and comment.
+// Feedback bhejne se pehle naam, rating aur comment required rakhta hai.
 const feedbackSchema = z.object({
   name: z.string().trim().min(1, 'Your name is required.'),
   rating: z.string().min(1, 'Please select a rating.'),
   comment: z.string().trim().min(1, 'Please enter a comment.'),
 });
 
+// Customer se restaurant ke bare mein rating aur feedback leta hai.
 function CustomerFeedback() {
+  // Success ya error message dikhane ke liye state.
   const [message, setMessage] = useState(null);
-  // Connect the feedback fields to the validation schema.
+  // Feedback fields ko form aur Zod validation ke saath register karta hai.
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({ resolver: zodResolver(feedbackSchema) });
 
+  // Customer ka feedback backend ko bhejta hai.
   async function handleFeedbackSubmit(data) {
     try {
+      // Validated feedback data save karne ke liye API call karta hai.
       const result = await createFeedback(data);
       setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
+      // Request fail ho to error record aur user message set karta hai.
       console.error('Error submitting feedback:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to submit feedback.' });
     }
   }
 
+  // Naam, rating, comment aur submit button screen par dikhata hai.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Customer: Feedback</h3>

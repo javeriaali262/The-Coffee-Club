@@ -1,10 +1,11 @@
+// Assigned orders lane, pickup update aur form validation ke helpers.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { getAssignedRiderOrders, pickupOrder } from '../../services/api';
 
-// Require pickup details while keeping the existing location as the default.
+// Order aur pickup details required rakhta hai; location ka default bhi deta hai.
 const pickupOrderSchema = z.object({
   order: z.string().min(1, 'Select an order.'),
   location: z.string().trim().min(1, 'Pickup location is required.'),
@@ -12,11 +13,14 @@ const pickupOrderSchema = z.object({
   note: z.string().trim().min(1, 'Please enter a pickup note.'),
 });
 
+// Rider ko order pickup karne aur pickup details record karne deta hai.
 function RiderPickupOrder() {
+  // Assigned orders, load error aur confirmation message ka UI state.
   const [orders, setOrders] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [message, setMessage] = useState(null);
 
+  // Page khulte hi rider ke orders backend se load karta hai.
   useEffect(() => {
     async function loadOrders() {
       try {
@@ -31,7 +35,7 @@ function RiderPickupOrder() {
     loadOrders();
   }, []);
 
-  // Register rider inputs and validate them with the pickup schema.
+  // Pickup form ko validation rules aur default location ke saath tayyar karta hai.
   const {
     register,
     handleSubmit,
@@ -41,8 +45,10 @@ function RiderPickupOrder() {
     defaultValues: { location: 'The Coffee Club' },
   });
 
+  // Pickup location, time aur note backend ko bhej kar pickup confirm karta hai.
   async function handleOrderPickup(data) {
     try {
+      // Chune hue order ki pickup details API ko bhejta hai.
       const result = await pickupOrder(data.order, {
         location: data.location,
         time: data.time,
@@ -50,11 +56,13 @@ function RiderPickupOrder() {
       });
       setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
+      // Request fail ho to error record karke user ko message dikhata hai.
       console.error('Error confirming pickup:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to confirm pickup.' });
     }
   }
 
+  // Order selection aur pickup location/time/note ke fields render karta hai.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Rider: Pickup Order</h3>

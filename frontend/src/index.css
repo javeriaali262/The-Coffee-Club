@@ -1,3 +1,4 @@
+/* Browser ka default margin hata kar page ko viewport ke bilkul kinare se shuru karta hai. */
 body {
   margin: 0;
 }

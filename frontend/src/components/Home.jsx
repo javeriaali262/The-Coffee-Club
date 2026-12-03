@@ -1,14 +1,19 @@
+// Homepage product loading/search aur navigation ke helpers import hain.
 import '../App.css';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getProduct } from '../services/api';
 
+// Home page menu aur cafe information dikhata hai.
 function Home() {
+  // Product list, search text aur API error ko component state mein rakhta hai.
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
   const [loadError, setLoadError] = useState('');
 
+  // Page khulne par products backend se load karta hai.
   useEffect(() => {
+    // Menu items fetch karke state mein rakhta hai; failure par error dikhata hai.
     async function loadProducts() {
       try {
         const result = await getProduct();
@@ -24,16 +29,20 @@ function Home() {
       }
     }
 
+    // API request chala kar menu data mangwata hai.
     loadProducts();
   }, []);
 
+  // Product name/category ko search text se match karke list filter karta hai.
   const filteredProducts = products.filter((product) =>
     `${product.productName} ${product.productCategory}`.toLowerCase().includes(search.toLowerCase())
   );
 
+  // Navbar, hero carousel, menu, story aur footer ka homepage layout.
   return (
     <>
       {/* NAVBAR */}
+      {/* Main navigation mein home sections aur role portals ke links hain. */}
       <nav className="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
         <div className="container-fluid px-4">
           <a className="navbar-brand fw-bold" href="#home">☕ The Coffee Club</a>
@@ -97,6 +106,7 @@ function Home() {
       </nav>
 
       {/* HERO CAROUSEL */}
+      {/* Carousel banner mein cafe ki tasaveer aur menu button dikhte hain. */}
       <div id="home" className="carousel slide hero-carousel" data-bs-ride="carousel">
         <div className="carousel-indicators">
           <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" className="active" aria-current="true" aria-label="Slide 1"></button>
@@ -130,6 +140,7 @@ function Home() {
       </div>
 
       {/* MENU SECTION */}
+      {/* Search ke mutabiq product cards ya loading/error/empty message dikhata hai. */}
       <section className="menu-section" id="menu">
         <div className="container">
           <div className="text-center mb-5">
@@ -160,6 +171,7 @@ function Home() {
       </section>
 
       {/* OUR STORY SECTION */}
+      {/* Cafe ki kahani, tasveer aur menu link dikhata hai. */}
       <section className="story-section" id="story">
         <div className="container">
           <div className="row align-items-center g-5">
@@ -189,6 +201,7 @@ function Home() {
       </section>
 
       {/* FOOTER */}
+      {/* Copyright aur cafe meal timings ka footer dikhata hai. */}
       <footer className="bg-dark text-light text-center py-4" id="contact">
         <p className="mb-1">&copy; 2026 The Coffee Club. All rights reserved.</p>
         <p className="mb-0 small">Breakfast • Lunch • Dinner</p>

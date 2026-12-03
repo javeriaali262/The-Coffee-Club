@@ -1,3 +1,4 @@
+// Router navigation aur login form ke helpers import hain.
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 
@@ -7,37 +8,45 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { loginAdmin } from '../../services/api';
 
-// Ensure the admin enters a valid email and a non-empty password.
+// Login submit se pehle valid email aur khaali na hone wala password check karta hai.
 const loginSchema = z.object({
   email: z.email('Enter a valid email address.'),
   password: z.string().min(1, 'Password is required.'),
 });
 
+// Admin login form banata hai aur success par dashboard kholta hai.
 function AdminLogin() {
+  // Page badalne, password show/hide aur status message ke liye helpers.
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState(null);
-  // Validate login inputs before running the existing navigation action.
+  // React Hook Form ko Zod validation ke saath jorta hai.
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({ resolver: zodResolver(loginSchema) });
 
+  // Login details verify karke admin token save karta hai.
   async function handleLogin(data) {
     try {
+      // Email/password backend ko bhejta hai.
       const result = await loginAdmin(data);
+      // Agli protected requests ke liye token aur role browser mein rakhta hai.
       localStorage.setItem("token", result.data.token);
       localStorage.setItem("role", result.data.role);
       sessionStorage.setItem('adminAuthenticated', 'true');
       sessionStorage.setItem('adminEmail', result.data.email);
+      // Login ke baad admin dashboard par le jata hai.
       navigate('/admin');
     } catch (error) {
+      // Login fail ho to error log karke form par message dikhata hai.
       console.error('Error logging in admin:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to log in.' });
     }
   }
 
+  // Login inputs, password show checkbox aur signup link render karta hai.
   return (
     <div className="admin-card auth-card mx-auto mb-4">
       <button

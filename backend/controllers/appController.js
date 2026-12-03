@@ -1,7 +1,11 @@
-import { randomUUID } from "node:crypto";//controller file for handling customer and admin operations
-import bcrypt from "bcryptjs"; //for hashing
+// Complaint/order IDs banane ke liye unique ID helper import hai.
+import { randomUUID } from "node:crypto";
+// Account passwords ko hash aur compare karne ke liye bcrypt import hai.
+import bcrypt from "bcryptjs";
+// Rider ID validate karne ke liye Mongoose import hai.
 import mongoose from "mongoose";
-import Admin from "../models/admin.js";//admin model for admin operations
+// Har account aur business record ke database models import hote hain.
+import Admin from "../models/admin.js";
 import Complaint from "../models/complaint.js";
 import Customer from "../models/customer.js";
 import Feedback from "../models/feedback.js";
@@ -12,8 +16,8 @@ import Rider from "../models/rider.js";
 import { signAccessToken } from "../utils/tokens.js";
 
 
-//read name email and password from request body and create a new customer account in the database. If successful, return a success message. If there is an error (e.g., email already registered), return an error message.
-export const signupCustomer = async (req, res) => {//function to handle customer signup
+// Customer ke signup data ko database mein save karta hai.
+export const signupCustomer = async (req, res) => {
   try {
     const { name, email, password } = req.body;
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -27,7 +31,7 @@ export const signupCustomer = async (req, res) => {//function to handle customer
 };
 
 
-//login customer
+// Customer ke login details verify karke access token deta hai.
 export const loginCustomer = async (req, res) => {   //saving to the database takes time and doesn’t finish immediately.
   try {
     const customer = await Customer.findOne({ email: req.body.email }).select("+password");
@@ -46,7 +50,7 @@ export const loginCustomer = async (req, res) => {   //saving to the database ta
 };
 
 
-//admin signup
+// Admin ka account password hash karke database mein banata hai.
 export const signupAdmin = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -60,7 +64,7 @@ export const signupAdmin = async (req, res) => {
   }
 };
 
-//admin login
+// Admin ke login details verify karke access token deta hai.
 export const loginAdmin = async (req, res) => {
   try {
     const admin = await Admin.findOne({ email: req.body.email }).select("+password"); //find the admin in the database by email
@@ -78,6 +82,7 @@ export const loginAdmin = async (req, res) => {
   }
 };
 
+// Rider ka account password hash karke database mein banata hai.
 export const signupRider = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -93,6 +98,7 @@ export const signupRider = async (req, res) => {
   }
 };
 
+// Rider ke login details verify karke access token deta hai.
 export const loginRider = async (req, res) => {
   try {
     const rider = await Rider.findOne({ email: req.body.email }).select("+password");
@@ -110,7 +116,7 @@ export const loginRider = async (req, res) => {
   }
 };
 
-//update admin profile
+// Admin ki profile details update karta hai.
 export const updateAdminProfile = async (req, res) => {
   try {
     const { currentEmail, name, email, phone } = req.body;
@@ -129,7 +135,7 @@ export const updateAdminProfile = async (req, res) => {
   }
 };
 
-//create reservation
+// Logged-in customer ke naam par table reservation banata hai.
 export const createReservation = async (req, res) => {
   try {
     const reservation = new Reservation({
@@ -145,6 +151,7 @@ export const createReservation = async (req, res) => {
   }
 };
 
+// Logged-in customer ki reservations latest pehle karke bhejta hai.
 export const getMyReservations = async (req, res) => {
   try {
     const reservations = await Reservation.find({ customerId: req.user.id }).sort({ _id: -1 });
@@ -155,6 +162,7 @@ export const getMyReservations = async (req, res) => {
   }
 };
 
+// Stock check karke order save karta hai; save fail ho to stock wapas karta hai.
 export const createOrder = async (req, res) => {
   try {
     const quantity = Number(req.body.quantity);
@@ -193,6 +201,7 @@ export const createOrder = async (req, res) => {
   }
 };
 
+// Admin ke liye database ke tamam orders return karta hai.
 export const getOrders = async (_req, res) => { // Get all orders
   try { // Try to fetch orders
     const orders = await Order.find(); // Find every order in the database
@@ -203,6 +212,7 @@ export const getOrders = async (_req, res) => { // Get all orders
   }
 };
 
+// Admin ko rider assignment ke liye riders ki basic details deta hai.
 export const getRiders = async (_req, res) => {
   try {
     const riders = await Rider.find().select("_id name email").sort({ name: 1 });
@@ -213,6 +223,7 @@ export const getRiders = async (_req, res) => {
   }
 };
 
+// Logged-in rider ko sirf uske naam par assigned orders deta hai.
 export const getAssignedRiderOrders = async (req, res) => {
   try {
     const orders = await Order.find({ assignedRiderId: req.user.id }).sort({ _id: -1 });
@@ -223,6 +234,7 @@ export const getAssignedRiderOrders = async (req, res) => {
   }
 };
 
+// Admin ka chuna hua rider order ke saath assign karta hai.
 export const assignOrderToRider = async (req, res) => {
   try {
     const { riderId } = req.body;
@@ -251,6 +263,7 @@ export const assignOrderToRider = async (req, res) => {
   }
 };
 
+// Logged-in customer ke apne orders latest pehle karke deta hai.
 export const getMyOrders = async (req, res) => {
   try {
     const orders = await Order.find({ customerId: req.user.id }).sort({ _id: -1 });
@@ -261,6 +274,7 @@ export const getMyOrders = async (req, res) => {
   }
 };
 
+// Admin ke diye hue naye status se order update karta hai.
 export const updateOrderStatus = async (req, res) => { // Change an order's status
   try { // Try to update the order
     const order = await Order.findOneAndUpdate(
@@ -278,6 +292,7 @@ export const updateOrderStatus = async (req, res) => { // Change an order's stat
   }
 };
 
+// Order pickup details save karke status ko Ready for Delivery karta hai.
 export const pickupOrder = async (req, res) => { // Confirm order pickup
   try { // Try to update the order
     const orderFilter = { orderId: req.params.orderId };
@@ -299,6 +314,7 @@ export const pickupOrder = async (req, res) => { // Confirm order pickup
   }
 };
 
+// Delivery details save karke order ko Delivered mark karta hai.
 export const dropOrder = async (req, res) => { // Confirm order delivery
   try { // Try to update the order
     const orderFilter = { orderId: req.params.orderId };
@@ -320,6 +336,7 @@ export const dropOrder = async (req, res) => { // Confirm order delivery
   }
 };
 
+// Customer ka feedback database mein save karta hai.
 export const createFeedback = async (req, res) => { // Save customer feedback
   try { // Try to create and save feedback
     const feedback = new Feedback(req.body); // Create feedback from request data
@@ -331,6 +348,7 @@ export const createFeedback = async (req, res) => { // Save customer feedback
   }
 };
 
+// Customer ki complaint ko unique ID ke saath database mein save karta hai.
 export const createComplaint = async (req, res) => { // Submit a new complaint
   try { // Try to create and save the complaint
     const complaint = new Complaint({ ...req.body, complaintId: randomUUID() }); // Add a unique ID to request data
@@ -342,6 +360,7 @@ export const createComplaint = async (req, res) => { // Submit a new complaint
   }
 };
 
+// Admin ke liye tamam complaints database se laata hai.
 export const getComplaints = async (_req, res) => { // Get all complaints
   try { // Try to fetch complaints
     const complaints = await Complaint.find(); // Find every complaint in the database
@@ -352,6 +371,7 @@ export const getComplaints = async (_req, res) => { // Get all complaints
   }
 };
 
+// Complaint ka status aur admin ka jawab update karta hai.
 export const updateComplaint = async (req, res) => { // Update a complaint
   try { // Try to update the complaint
     const complaint = await Complaint.findOneAndUpdate(

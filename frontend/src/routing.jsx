@@ -1,9 +1,12 @@
+// Browser routes banane aur invalid/default route par redirect karne ke helpers.
 import {
   createBrowserRouter,
   Navigate,
 } from 'react-router-dom';
+// Website ka home page aur role-based layout import hote hain.
 import Home from './components/Home.jsx';
 import AdminForms from './components/AdminForms.jsx';
+// Customer, admin aur rider ke pages route par dikhane ke liye import hote hain.
 import CustomerLogin from './components/forms/CustomerLogin.jsx';
 import CustomerSignup from './components/forms/CustomerSignup.jsx';
 import CustomerReservation from './components/forms/CustomerReservation.jsx';
@@ -27,15 +30,19 @@ import RiderLogin from './components/forms/RiderLogin.jsx';
 import RiderSignup from './components/forms/RiderSignup.jsx';
 import RiderAssignedOrders from './components/forms/RiderAssignedOrders.jsx';
 
+// URL paths ko unke page components ke saath map karta hai.
 const router = createBrowserRouter([
   {
+    // Root URL home page kholta hai.
     path: "/",
     element: <Home />
   },
   {
+    // Admin URL ke neeche dashboard, account aur product/order pages rehte hain.
     path: "/admin",
     element: <AdminForms />,
     children: [
+      // Admin ke login/signup routes aur dashboard ke child pages.
       { path: "login", element: <AdminLogin /> },
       { path: "sign-in", element: <Navigate to="/admin/login" replace /> },
       { path: "signup", element: <AdminSignup /> },
@@ -49,9 +56,11 @@ const router = createBrowserRouter([
     ]
   },
   {
+    // Customer URL ke neeche login, booking, order aur feedback pages rehte hain.
     path: "/customer",
     element: <AdminForms role="customer" />,
     children: [
+      // Customer root ko login par bhejta hai, baqi customer pages list hain.
       { index: true, element: <Navigate to="login" replace /> },
       { path: "login", element: <CustomerLogin /> },
       { path: "signup", element: <CustomerSignup /> },
@@ -64,9 +73,11 @@ const router = createBrowserRouter([
     ]
   },
   {
+    // Rider URL ke neeche login, assigned orders aur delivery actions rehte hain.
     path: "/rider",
     element: <AdminForms role="rider" />,
     children: [
+      // Rider root ko login par bhejta hai aur baqi rider pages register karta hai.
       { index: true, element: <Navigate to="login" replace /> },
       { path: "login", element: <RiderLogin /> },
       { path: "signup", element: <RiderSignup /> },
@@ -77,4 +88,5 @@ const router = createBrowserRouter([
   },
 ]);
 
+// Router ko main app mein chalane ke liye export karta hai.
 export default router;

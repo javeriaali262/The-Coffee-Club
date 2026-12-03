@@ -1,17 +1,20 @@
+// Form validation, message state aur profile update API ke helpers import hain.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { updateAdminProfile } from '../../services/api';
 
-// Validate every profile field before saving.
+// Save se pehle naam, email aur phone number check karta hai.
 const profileSchema = z.object({
   name: z.string().trim().min(1, 'Full name is required.'),
   email: z.email('Enter a valid email address.'),
   phone: z.string().trim().min(1, 'Phone number is required.'),
 });
 
+// Admin ko apni profile details edit karne ka form dikhata hai.
 function AdminChangeProfile() {
+  // Success ya error ka response dikhane ke liye state.
   const [message, setMessage] = useState(null);
   // Register profile inputs and use the Zod schema to validate submissions.
   const {
@@ -20,23 +23,29 @@ function AdminChangeProfile() {
     formState: { errors },
   } = useForm({ resolver: zodResolver(profileSchema) });
 
+  // Profile update karne se pehle current logged-in email leta hai.
   async function handleProfileUpdate(data) {
     const currentEmail = sessionStorage.getItem('adminEmail');
+    // Session mein email na ho to dobara login karne ko kehta hai.
     if (!currentEmail) {
       setMessage({ type: 'danger', text: 'Please log in again before changing your profile.' });
       return;
     }
 
     try {
+      // Form details aur purana email backend ko bhejta hai.
       const result = await updateAdminProfile({ ...data, currentEmail });
+      // Naya email session mein rakh kar success message dikhata hai.
       sessionStorage.setItem('adminEmail', result.data.email);
       setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
+      // API failure log karke user ko error message dikhata hai.
       console.error('Error updating admin profile:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to update admin profile.' });
     }
   }
 
+  // Validated profile form aur har field ki error screen par dikhata hai.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Admin: Change Profile</h3>

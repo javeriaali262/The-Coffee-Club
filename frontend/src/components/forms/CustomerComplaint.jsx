@@ -1,10 +1,11 @@
+// Complaint bhejne aur uske fields validate karne ke helpers import hain.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { createComplaint } from '../../services/api';
 
-// Require the customer and order details needed to review a complaint.
+// Complaint submit karne ke liye customer aur order ki details check karta hai.
 const complaintSchema = z.object({
   name: z.string().trim().min(1, 'Your name is required.'),
   orderNumber: z.string().trim().min(1, 'Order number is required.'),
@@ -12,25 +13,31 @@ const complaintSchema = z.object({
   details: z.string().trim().min(1, 'Please describe your complaint.'),
 });
 
+// Customer ko apni complaint submit karne ka form dikhata hai.
 function CustomerComplaint() {
+  // Success ya error ka message screen par rakhne ki state.
   const [message, setMessage] = useState(null);
-  // Register complaint inputs and validate them through the Zod resolver.
+  // Complaint inputs ko React Hook Form se jor kar Zod se validate karta hai.
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({ resolver: zodResolver(complaintSchema) });
 
+  // Customer ki complaint backend ko bhej kar response dikhata hai.
   async function handleComplaintSubmit(data) {
     try {
+      // Form ka complaint data server ko bhejta hai.
       const result = await createComplaint(data);
       setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
+      // Submit fail ho to error log karke user ko samjhne layak message deta hai.
       console.error('Error submitting complaint:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to submit complaint.' });
     }
   }
 
+  // Naam, order, complaint type aur details ka form render karta hai.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Customer: Complaint</h3>

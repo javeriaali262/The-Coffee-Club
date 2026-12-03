@@ -1,10 +1,11 @@
+// Rider ke assigned orders lane, delivery save aur form validate karne ke helpers.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { dropOrder, getAssignedRiderOrders } from '../../services/api';
 
-// Require delivery details and a non-negative payment amount.
+// Delivery details check karta aur jama payment ko zero ya zyada rakhta hai.
 const dropOrderSchema = z.object({
   order: z.string().min(1, 'Select an order.'),
   customerName: z.string().trim().min(1, 'Customer name is required.'),
@@ -13,11 +14,14 @@ const dropOrderSchema = z.object({
   payment: z.string().min(1, 'Payment amount is required.').refine((value) => Number(value) >= 0, 'Payment must be 0 or more.'),
 });
 
+// Rider ko assigned order delivery ke baad confirm karne deta hai.
 function RiderDropOrder() {
+  // Orders, loading error aur delivery confirmation message ka UI state.
   const [orders, setOrders] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [message, setMessage] = useState(null);
 
+  // Page khulte hi rider ke assigned orders backend se load karta hai.
   useEffect(() => {
     async function loadOrders() {
       try {
@@ -32,7 +36,7 @@ function RiderDropOrder() {
     loadOrders();
   }, []);
 
-  // Validate the registered delivery fields before confirming a drop-off.
+  // Drop-off confirm karne se pehle tamam fields validate karta hai.
   const {
     register,
     handleSubmit,
@@ -42,8 +46,10 @@ function RiderDropOrder() {
     defaultValues: { payment: '' },
   });
 
+  // Delivery details backend ko bhej kar order complete mark karta hai.
   async function handleOrderDrop(data) {
     try {
+      // Payment ko number mein badal kar delivery details API ko bhejta hai.
       const result = await dropOrder(data.order, {
         customerName: data.customerName,
         address: data.address,
@@ -52,11 +58,13 @@ function RiderDropOrder() {
       });
       setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
+      // Confirmation fail ho to error log karke message dikhata hai.
       console.error('Error confirming delivery:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to confirm delivery.' });
     }
   }
 
+  // Assigned order aur delivery details ke input fields render karta hai.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Rider: Drop Order</h3>

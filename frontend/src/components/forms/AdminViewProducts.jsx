@@ -1,10 +1,14 @@
+// Product list lane wali API aur React state helpers import hain.
 import { useEffect, useState } from 'react';
 import { getProduct } from '../../services/api';
 
+// Admin ko menu ke tamam products table mein dikhata hai.
 function AdminViewProducts() {
+  // Products aur load error ko screen ke liye store karta hai.
   const [products, setProducts] = useState([]);
   const [loadError, setLoadError] = useState('');
 
+  // Component load hone par backend se product list mangwata hai.
   useEffect(() => {
     async function loadProducts() {
       try {
@@ -20,6 +24,7 @@ function AdminViewProducts() {
     loadProducts();
   }, []);
 
+  // Loading error ya product table ko condition ke mutabiq render karta hai.
   return (
     <div className="admin-card mx-auto mb-4">
       <h3 className="mb-4">Admin: View Products</h3>

@@ -1,3 +1,4 @@
+/* Puri website mein paragraphs/body text ke liye Poppins font rakhta hai. */
 body { font-family: 'Poppins', sans-serif; }
 
         /* Hero carousel */
@@ -41,6 +42,7 @@ body { font-family: 'Poppins', sans-serif; }
             color: #fff;
         }
 
+        /* Admin forms page ka background aur full-screen spacing. */
         .admin-forms-page {
             min-height: 100vh;
             padding: 48px 0;
@@ -58,6 +60,7 @@ body { font-family: 'Poppins', sans-serif; }
             color: #3e2723;
             font-family: 'Playfair Display', serif;
         }
+        /* Admin form links ko aik horizontal, scroll hone wali row banata hai. */
         .admin-forms-grid {
             display: flex;
             flex-wrap: nowrap;
@@ -98,11 +101,13 @@ body { font-family: 'Poppins', sans-serif; }
             display: none;
         }
 
+        /* Customer/rider portal ka overall background aur text color. */
         .role-hub {
             min-height: 100vh;
             background: #f5efe4;
             color: #342b26;
         }
+        /* Portal ke sidebar aur page content ke liye do-column layout. */
         .role-portal-body {
             display: grid;
             grid-template-columns: 250px minmax(0, 1fr);
@@ -160,6 +165,7 @@ body { font-family: 'Poppins', sans-serif; }
         .auth-back-button {
             margin-bottom: 18px;
         }
+        /* Customer/rider aur admin dashboards ka top header style. */
         .role-hub-header,
         .admin-dashboard-header {
             min-height: 72px;
@@ -183,6 +189,7 @@ body { font-family: 'Poppins', sans-serif; }
             color: #fff;
             text-decoration: none;
         }
+        /* Purane role overview pages ko center aur spacing deta hai. */
         .role-hub-content {
             width: min(100% - 40px, 1050px);
             margin: 0 auto;
@@ -229,6 +236,7 @@ body { font-family: 'Poppins', sans-serif; }
             border-color: #8a5b36;
             color: #543a29;
         }
+        /* Admin dashboard ka page background aur text styling. */
         .admin-dashboard {
             min-height: 100vh;
             background: #f5efe4;
@@ -255,6 +263,7 @@ body { font-family: 'Poppins', sans-serif; }
         .admin-logout-button:hover {
             background: rgba(255,255,255,0.1);
         }
+        /* Admin sidebar aur main content ko side-by-side rakhta hai. */
         .admin-dashboard-body {
             display: grid;
             grid-template-columns: 250px minmax(0, 1fr);
@@ -305,6 +314,7 @@ body { font-family: 'Poppins', sans-serif; }
             font-size: 1.1rem;
             font-weight: 700;
         }
+        /* Admin ke quick-action cards ko responsive grid mein rakhta hai. */
         .admin-dashboard-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -348,6 +358,7 @@ body { font-family: 'Poppins', sans-serif; }
             bottom: 18px;
             color: #8a5b36;
         }
+        /* Login screen ko center karta aur uska card style karta hai. */
         .admin-login-page {
             min-height: 100vh;
             display: grid;
@@ -387,6 +398,7 @@ body { font-family: 'Poppins', sans-serif; }
             margin-top: 22px;
             font-size: 0.9rem;
         }
+        /* Medium screens par dashboard cards aur columns ko adjust karta hai. */
         @media (max-width: 900px) {
             .role-hub-grid,
             .admin-dashboard-grid {
@@ -396,6 +408,7 @@ body { font-family: 'Poppins', sans-serif; }
                 grid-template-columns: 210px minmax(0, 1fr);
             }
         }
+        /* Mobile screens par sidebars aur dashboard ko narrow layout deta hai. */
         @media (max-width: 640px) {
             .role-hub-header,
             .admin-dashboard-header {
@@ -517,7 +530,7 @@ body { font-family: 'Poppins', sans-serif; }
         }
         footer a { color: #d7ccc8; text-decoration: none; }
 
-/* Auth pages (Login / Signup) */
+/* Login/signup cards aur unke links ki appearance set karta hai. */
 .auth-page {
     display: flex;
     align-items: center;
@@ -546,7 +559,7 @@ body { font-family: 'Poppins', sans-serif; }
     text-decoration: underline;
 }
 
-/* ===== Admin Dashboard ===== */
+/* Purane admin layout ke background, sidebar aur content styles. */
 .admin-layout {
     background-color: #f5efe4;
 }
@@ -604,7 +617,7 @@ body { font-family: 'Poppins', sans-serif; }
     margin-bottom: 0;
 }
 
-/* Admin top navbar links */
+/* Admin top navigation ke links aur active state ka style. */
 .admin-nav-links {
     display: flex;
     gap: 4px;
@@ -627,7 +640,7 @@ body { font-family: 'Poppins', sans-serif; }
     font-weight: 600;
 }
 
-/* Admin top navbar — button-based (single page, no URL change) */
+/* Aik hi page ke andar switch hone wale admin nav buttons ka style. */
 .admin-nav-link-btn {
     color: #d7ccc8;
     background: none;
@@ -646,7 +659,7 @@ body { font-family: 'Poppins', sans-serif; }
     font-weight: 600;
 }
 
-/* ===== Footer (3-column style) ===== */
+/* Website footer ke background, text aur divider ka style. */
 .site-footer {
     background-color: #212529;
     color: #d7ccc8;
@@ -670,7 +683,7 @@ body { font-family: 'Poppins', sans-serif; }
     margin: 25px 0 15px;
 }
 
-/* Delete confirmation warning box */
+/* Product delete karne se pehle warning message ka box. */
 .delete-warning {
     background-color: #f8d7e0;
     color: #6f1d3b;
@@ -680,7 +693,7 @@ body { font-family: 'Poppins', sans-serif; }
     font-size: 0.9rem;
 }
 
-/* Page wrapper — footer hamesha bottom pe rehta hai, chahe content chhota ho */
+/* Page wrapper footer ko kam content hone par bhi neeche rakhta hai. */
 .page-wrapper {
     display: flex;
     flex-direction: column;
@@ -691,7 +704,7 @@ body { font-family: 'Poppins', sans-serif; }
     flex: 1;
 }
 
-/* ===== Admin Login — Payoneer-style split screen ===== */
+/* Admin login ke split-screen layout ke form aur image styles. */
 .auth-split-page {
     min-height: 100vh;
 }
@@ -779,7 +792,7 @@ body { font-family: 'Poppins', sans-serif; }
     align-self: flex-end;
 }
 
-/* View Product result box */
+/* Product result/details dikhane wale box ki appearance. */
 .view-result {
     background-color: #f5efe4;
     border: 1px solid #e6ddcf;

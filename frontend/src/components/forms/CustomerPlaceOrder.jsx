@@ -1,10 +1,11 @@
+// Product/order API aur form validation ke helpers import hain.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { createOrder, getProduct } from '../../services/api';
 
-// Validate required delivery details and ensure quantity is a positive integer.
+// Order details check karta hai aur quantity ko positive whole number rakhta hai.
 const orderSchema = z.object({
   name: z.string().trim().min(1, 'Your name is required.'),
   productId: z.string().min(1, 'Please select a product.'),
@@ -13,11 +14,14 @@ const orderSchema = z.object({
   payment: z.string().min(1, 'Please select a payment method.'),
 });
 
+// Customer ko menu item select karke delivery order place karne deta hai.
 function CustomerPlaceOrder() {
+  // Products, product-load error aur order result ko screen ke liye rakhta hai.
   const [products, setProducts] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [message, setMessage] = useState(null);
 
+  // Form khulne par available products backend se load karta hai.
   useEffect(() => {
     async function loadProducts() {
       try {
@@ -32,23 +36,27 @@ function CustomerPlaceOrder() {
     loadProducts();
   }, []);
 
-  // Register the order fields and expose validation errors from Zod.
+  // Order fields register karke Zod validation errors form ko deta hai.
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({ resolver: zodResolver(orderSchema) });
 
+  // Valid order details backend ko bhej kar confirmation dikhata hai.
   async function handleOrderSubmit(data) {
     try {
+      // Order create karne ke liye customer ka data API ko bhejta hai.
       const result = await createOrder(data);
       setMessage({ type: 'success', text: `${result.data.message}. Order ID: ${result.data.order.orderId}` });
     } catch (error) {
+      // Order fail ho to error log karke wajah ka message dikhata hai.
       console.error('Error placing order:', error);
       setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to place order.' });
     }
   }
 
+  // Customer name, product, quantity, address aur payment fields render karta hai.
   return (
     <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
       <h3 className="mb-4">Customer: Place Order</h3>

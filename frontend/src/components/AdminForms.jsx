@@ -1,6 +1,9 @@
+// Role-based pages ke links, redirects aur child route display ke helpers import hain.
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+// Dashboard aur role portal ke styles load karta hai.
 import '../App.css';
 
+// Customer aur rider portal mein dikhne wale title aur navigation links.
 const roleForms = {
   customer: {
     title: 'Customer',
@@ -23,6 +26,7 @@ const roleForms = {
   },
 };
 
+// Admin sidebar ke links ko account, product aur operations mein group karta hai.
 const adminGroups = [
   {
     label: 'Account',
@@ -48,15 +52,18 @@ const adminGroups = [
   },
 ];
 
+// Sidebar/NavLink active hone par sahi CSS class return karte hain.
 const getSidebarItemClass = ({ isActive }) => `admin-sidebar-item${isActive ? ' active' : ''}`;
 const getRoleLinkClass = ({ isActive }) => `role-portal-link${isActive ? ' active' : ''}`;
 
+// Browser ke stored role aur token ki validity check karta hai.
 function hasValidRoleToken(expectedRole) {
   const token = localStorage.getItem('token');
   if (localStorage.getItem('role') !== expectedRole || !token) {
     return false;
   }
 
+  // Token mein expiry waqt ho to check karta hai ke woh abhi expire nahi hua.
   try {
     const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
     return !payload.exp || payload.exp * 1000 > Date.now();
@@ -65,11 +72,15 @@ function hasValidRoleToken(expectedRole) {
   }
 }
 
+// Admin, customer ya rider ke liye sahi dashboard/auth layout render karta hai.
 function AdminForms({ role = 'admin' }) {
+  // Current route aur logout ke baad navigation ke liye router helpers.
   const navigate = useNavigate();
   const location = useLocation();
+  // Admin dashboard root URL par overview dikhana hai ya nahi check karta hai.
   const isOverview = location.pathname === '/admin' || location.pathname === '/admin/';
 
+  // Login data saaf karke user ko uske role ke login page par bhejta hai.
   function handleLogout() {
     localStorage.removeItem('token');
     localStorage.removeItem('role');
@@ -79,12 +90,15 @@ function AdminForms({ role = 'admin' }) {
   }
 
   if (role === 'admin') {
+    // Admin ki login/signup pages ko protected dashboard pages se alag rakhta hai.
     const isAuthPage = ['/admin/login', '/admin/signup', '/admin/sign-in'].includes(location.pathname);
 
+    // Valid admin token na ho to login page par redirect karta hai.
     if (!isAuthPage && !hasValidRoleToken('admin')) {
       return <Navigate to="/admin/login" replace />;
     }
 
+    // Admin auth page par shared header aur child login/signup form dikhata hai.
     if (isAuthPage) {
       return (
         <main className="role-hub">
@@ -103,11 +117,13 @@ function AdminForms({ role = 'admin' }) {
   }
 
   if (role === 'customer') {
+    // Customer login/signup public hain; baqi pages ke liye token zaroori hai.
     const isCustomerAuthPage = ['/customer/login', '/customer/signup'].includes(location.pathname);
     if (!isCustomerAuthPage && !hasValidRoleToken('customer')) {
       return <Navigate to="/customer/login" replace />;
     }
 
+    // Customer auth pages ka shared layout dikhata hai.
     if (isCustomerAuthPage) {
       return (
         <main className="role-hub">
@@ -126,11 +142,13 @@ function AdminForms({ role = 'admin' }) {
   }
 
   if (role === 'rider') {
+    // Rider login/signup public hain; baqi rider pages protected hain.
     const isRiderAuthPage = ['/rider/login', '/rider/signup'].includes(location.pathname);
     if (!isRiderAuthPage && !hasValidRoleToken('rider')) {
       return <Navigate to="/rider/login" replace />;
     }
 
+    // Rider auth pages ka shared layout dikhata hai.
     if (isRiderAuthPage) {
       return (
         <main className="role-hub">
@@ -149,12 +167,15 @@ function AdminForms({ role = 'admin' }) {
   }
 
   if (role !== 'admin') {
+    // Customer/rider config se unke portal links hasil karta hai.
     const config = roleForms[role];
 
+    // Unknown role ke liye portal render nahi karta.
     if (!config) {
       return null;
     }
 
+    // Customer ya rider ke liye sidebar, logout aur current child page dikhata hai.
     return (
       <main className="role-hub">
         <header className="role-hub-header">
@@ -193,6 +214,7 @@ function AdminForms({ role = 'admin' }) {
     );
   }
 
+  // Admin ke liye dashboard header, sidebar aur selected page render karta hai.
   return (
     <main className="admin-dashboard">
       <header className="admin-dashboard-header">
