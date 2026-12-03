@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { createComplaint } from '../../services/api';
@@ -12,6 +13,7 @@ const complaintSchema = z.object({
 });
 
 function CustomerComplaint() {
+  const [message, setMessage] = useState(null);
   // Register complaint inputs and validate them through the Zod resolver.
   const {
     register,
@@ -22,10 +24,10 @@ function CustomerComplaint() {
   async function handleComplaintSubmit(data) {
     try {
       const result = await createComplaint(data);
-      alert(result.data.message);
+      setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
       console.error('Error submitting complaint:', error);
-      alert(error.response?.data?.message || 'Unable to submit complaint.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to submit complaint.' });
     }
   }
 
@@ -60,6 +62,7 @@ function CustomerComplaint() {
           <textarea className="form-control" id="customerComplaintDetails" rows="3" placeholder="Write what happened" {...register('details')}></textarea>
           {errors.details && <div className="text-danger">{errors.details.message}</div>}
         </div>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
         <button type="submit" className="btn btn-coffee">Submit Complaint</button>
       </form>
     </div>

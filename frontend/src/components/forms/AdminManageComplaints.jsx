@@ -14,6 +14,7 @@ const complaintSchema = z.object({
 function AdminManageComplaints() {
   const [complaints, setComplaints] = useState([]);
   const [loadError, setLoadError] = useState('');
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     async function loadComplaints() {
@@ -47,10 +48,10 @@ function AdminManageComplaints() {
           complaint.complaintId === data.complaint ? result.data.complaint : complaint
         )
       );
-      alert(result.data.message);
+      setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
       console.error('Error updating complaint:', error);
-      alert(error.response?.data?.message || 'Unable to update complaint.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to update complaint.' });
     }
   }
 
@@ -86,6 +87,7 @@ function AdminManageComplaints() {
           <textarea className="form-control" id="adminComplaintReply" rows="3" placeholder="Write your reply" {...register('reply')}></textarea>
           {errors.reply && <div className="text-danger">{errors.reply.message}</div>}
         </div>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
         <button type="submit" className="btn btn-coffee">Submit</button>
       </form>
     </div>

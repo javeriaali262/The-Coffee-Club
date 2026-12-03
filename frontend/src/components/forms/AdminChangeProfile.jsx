@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { updateAdminProfile } from '../../services/api';
@@ -11,6 +12,7 @@ const profileSchema = z.object({
 });
 
 function AdminChangeProfile() {
+  const [message, setMessage] = useState(null);
   // Register profile inputs and use the Zod schema to validate submissions.
   const {
     register,
@@ -21,17 +23,17 @@ function AdminChangeProfile() {
   async function handleProfileUpdate(data) {
     const currentEmail = sessionStorage.getItem('adminEmail');
     if (!currentEmail) {
-      alert('Please log in again before changing your profile.');
+      setMessage({ type: 'danger', text: 'Please log in again before changing your profile.' });
       return;
     }
 
     try {
       const result = await updateAdminProfile({ ...data, currentEmail });
       sessionStorage.setItem('adminEmail', result.data.email);
-      alert(result.data.message);
+      setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
       console.error('Error updating admin profile:', error);
-      alert(error.response?.data?.message || 'Unable to update admin profile.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to update admin profile.' });
     }
   }
 
@@ -54,6 +56,7 @@ function AdminChangeProfile() {
           <input type="tel" className="form-control" id="adminProfilePhone" {...register('phone')} />
           {errors.phone && <div className="text-danger">{errors.phone.message}</div>}
         </div>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
         <button type="submit" className="btn btn-coffee">Save Changes</button>
       </form>
     </div>

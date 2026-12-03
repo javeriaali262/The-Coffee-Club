@@ -15,7 +15,12 @@ function Home() {
         setProducts(result.data);
       } catch (error) {
         console.error('Error fetching menu products:', error);
-        setLoadError(error.response?.data?.message || 'Unable to load menu.');
+        setLoadError(
+          error.response?.data?.message ||
+            (error.response
+              ? 'Unable to load menu.'
+              : 'Cannot connect to the backend. Start it with "npm start" from the backend folder.')
+        );
       }
     }
 

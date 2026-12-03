@@ -9,6 +9,7 @@ import {
   updateProduct,
   deleteProduct,
 } from "../controllers/productController.js";
+import { authenticate, authorize } from "../middleware/auth.js";
 
 const router = express.Router();
 const uploadsDirectory = join(dirname(dirname(fileURLToPath(import.meta.url))), "uploads");
@@ -21,8 +22,8 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 router.get("/", getProducts);
-router.post("/", upload.single("productImage"), addProduct);
-router.put("/update", updateProduct);
-router.delete("/delete", deleteProduct);
+router.post("/", authenticate, authorize("admin"), upload.single("productImage"), addProduct);
+router.put("/update", authenticate, authorize("admin"), updateProduct);
+router.delete("/delete", authenticate, authorize("admin"), deleteProduct);
 
 export default router;

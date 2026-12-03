@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { dropOrder, getOrders } from '../../services/api';
+import { dropOrder, getAssignedRiderOrders } from '../../services/api';
 
 // Require delivery details and a non-negative payment amount.
 const dropOrderSchema = z.object({
@@ -16,11 +16,12 @@ const dropOrderSchema = z.object({
 function RiderDropOrder() {
   const [orders, setOrders] = useState([]);
   const [loadError, setLoadError] = useState('');
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     async function loadOrders() {
       try {
-        const result = await getOrders();
+        const result = await getAssignedRiderOrders();
         setOrders(result.data);
       } catch (error) {
         console.error('Error fetching orders:', error);
@@ -49,10 +50,10 @@ function RiderDropOrder() {
         time: data.time,
         payment: Number(data.payment),
       });
-      alert(result.data.message);
+      setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
       console.error('Error confirming delivery:', error);
-      alert(error.response?.data?.message || 'Unable to confirm delivery.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to confirm delivery.' });
     }
   }
 
@@ -93,6 +94,7 @@ function RiderDropOrder() {
           <input type="number" className="form-control" id="riderDropPayment" placeholder="e.g. 900" {...register('payment')} />
           {errors.payment && <div className="text-danger">{errors.payment.message}</div>}
         </div>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
         <button type="submit" className="btn btn-coffee">Confirm Drop</button>
       </form>
     </div>

@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { createReservation } from '../../services/api';
@@ -14,6 +15,7 @@ const reservationSchema = z.object({
 });
 
 function CustomerReservation() {
+  const [message, setMessage] = useState(null);
   // Connect the reservation form to its Zod rules.
   const {
     register,
@@ -24,10 +26,10 @@ function CustomerReservation() {
   async function handleReservationSubmit(data) {
     try {
       const result = await createReservation(data);
-      alert(result.data.message);
+      setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
       console.error('Error booking table:', error);
-      alert(error.response?.data?.message || 'Unable to book table.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to book table.' });
     }
   }
 
@@ -65,6 +67,7 @@ function CustomerReservation() {
           <textarea className="form-control" id="customerResNote" rows="3" placeholder="e.g. Window seat, birthday setup" {...register('note')}></textarea>
           {errors.note && <div className="text-danger">{errors.note.message}</div>}
         </div>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
         <button type="submit" className="btn btn-coffee">Book Table</button>
       </form>
     </div>

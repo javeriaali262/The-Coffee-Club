@@ -84,88 +84,20 @@
       <h2>Explore Our Menu</h2>
       <p class="text-muted">Something for every craving, all day long</p>
     </div>
-    <div class="row g-4 justify-content-center">
-      <div class="col-6 col-md-4 col-lg-2">
+    <div class="row g-4 justify-content-center" id="product-list"></div>
+    <p class="text-danger text-center" id="menu-error"></p>
+    <template id="product-card">
+      <div class="col-6 col-md-4 col-lg-3">
         <div class="card menu-cat-card h-100">
-          <img src="seafood.jfif" class="card-img-top" alt="Seafood">
+          <img class="card-img-top" data-image>
           <div class="card-body text-center">
-            <h5 class="card-title mb-0">Seafood</h5>
+            <h5 class="card-title mb-1" data-name></h5>
+            <p class="mb-1" data-category></p>
+            <p class="mb-0" data-price></p>
           </div>
         </div>
       </div>
-      <div class="col-6 col-md-4 col-lg-2">
-        <div class="card menu-cat-card h-100">
-          <img src="pizza.jfif" class="card-img-top" alt="Pizza">
-          <div class="card-body text-center">
-            <h5 class="card-title mb-0">Pizza</h5>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-lg-2">
-        <div class="card menu-cat-card h-100">
-          <img src="chinese.jfif" class="card-img-top" alt="Chinese">
-          <div class="card-body text-center">
-            <h5 class="card-title mb-0">Chinese</h5>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-lg-2">
-        <div class="card menu-cat-card h-100">
-          <img src="italian.jfif" class="card-img-top" alt="Italian">
-          <div class="card-body text-center">
-            <h5 class="card-title mb-0">Italian</h5>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-lg-2">
-        <div class="card menu-cat-card h-100">
-          <img src="burger.jfif" class="card-img-top" alt="Burgers">
-          <div class="card-body text-center">
-            <h5 class="card-title mb-0">Burgers</h5>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-lg-2">
-        <div class="card menu-cat-card h-100">
-          <img src="sandwich.jfif" class="card-img-top" alt="Sandwich">
-          <div class="card-body text-center">
-            <h5 class="card-title mb-0">Sandwich</h5>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-lg-2">
-        <div class="card menu-cat-card h-100">
-          <img src="dessert.jfif" class="card-img-top" alt="Desserts">
-          <div class="card-body text-center">
-            <h5 class="card-title mb-0">Desserts</h5>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-lg-2">
-        <div class="card menu-cat-card h-100">
-          <img src="icecream.jfif" class="card-img-top" alt="Ice Cream">
-          <div class="card-body text-center">
-            <h5 class="card-title mb-0">Ice Cream</h5>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-lg-2">
-        <div class="card menu-cat-card h-100">
-          <img src="coffee.jfif" class="card-img-top" alt="Coffee">
-          <div class="card-body text-center">
-            <h5 class="card-title mb-0">Coffee</h5>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-lg-2">
-        <div class="card menu-cat-card h-100">
-          <img src="shakes.jfif" class="card-img-top" alt="Shakes">
-          <div class="card-body text-center">
-            <h5 class="card-title mb-0">Shakes</h5>
-          </div>
-        </div>
-      </div>
-    </div>
+    </template>
   </div>
 </section>
 
@@ -201,5 +133,32 @@
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const productList = document.getElementById('product-list');
+  const productCard = document.getElementById('product-card');
+  const menuError = document.getElementById('menu-error');
+
+  fetch('http://localhost:3000/add_product')
+    .then((response) => {
+      if (!response.ok) throw new Error('Unable to load menu.');
+      return response.json();
+    })
+    .then((products) => {
+      products.forEach((product) => {
+        const card = productCard.content.cloneNode(true);
+        const image = card.querySelector('[data-image]');
+        image.src = new URL(product.productImage, 'http://localhost:3000').href;
+        image.alt = product.productName;
+        card.querySelector('[data-name]').textContent = product.productName;
+        card.querySelector('[data-category]').textContent = product.productCategory;
+        card.querySelector('[data-price]').textContent = `Rs. ${product.productPrice}`;
+        productList.appendChild(card);
+      });
+    })
+    .catch((error) => {
+      console.error('Error fetching menu products:', error);
+      menuError.textContent = 'Unable to load menu. Start the backend and try again.';
+    });
+</script>
 </body>
 </html>

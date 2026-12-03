@@ -1,14 +1,14 @@
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import '../App.css';
 
 const roleForms = {
   customer: {
     title: 'Customer',
     links: [
-      { label: 'Login', path: '/customer/login' },
-      { label: 'Create Account', path: '/customer/signup' },
       { label: 'Make a Reservation', path: '/customer/reservation' },
       { label: 'Place an Order', path: '/customer/place-order' },
+      { label: 'View My Reservations', path: '/customer/my-reservations' },
+      { label: 'View My Orders', path: '/customer/my-orders' },
       { label: 'Send Feedback', path: '/customer/feedback' },
       { label: 'Submit a Complaint', path: '/customer/complaint' },
     ],
@@ -16,6 +16,7 @@ const roleForms = {
   rider: {
     title: 'Rider',
     links: [
+      { label: 'My Assigned Orders', path: '/rider/assigned-orders' },
       { label: 'Pick Up an Order', path: '/rider/pickup-order' },
       { label: 'Drop Off an Order', path: '/rider/drop-order' },
     ],
@@ -26,8 +27,6 @@ const adminGroups = [
   {
     label: 'Account',
     links: [
-      { label: 'Admin Login', path: '/admin/login' },
-      { label: 'Sign Up', path: '/admin/signup' },
       { label: 'Change Profile', path: '/admin/change-profile' },
     ],
   },
@@ -52,10 +51,102 @@ const adminGroups = [
 const getSidebarItemClass = ({ isActive }) => `admin-sidebar-item${isActive ? ' active' : ''}`;
 const getRoleLinkClass = ({ isActive }) => `role-portal-link${isActive ? ' active' : ''}`;
 
+function hasValidRoleToken(expectedRole) {
+  const token = localStorage.getItem('token');
+  if (localStorage.getItem('role') !== expectedRole || !token) {
+    return false;
+  }
+
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return !payload.exp || payload.exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
+}
+
 function AdminForms({ role = 'admin' }) {
   const navigate = useNavigate();
   const location = useLocation();
   const isOverview = location.pathname === '/admin' || location.pathname === '/admin/';
+
+  function handleLogout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    sessionStorage.removeItem('adminAuthenticated');
+    sessionStorage.removeItem('adminEmail');
+    navigate(`/${role}/login`, { replace: true });
+  }
+
+  if (role === 'admin') {
+    const isAuthPage = ['/admin/login', '/admin/signup', '/admin/sign-in'].includes(location.pathname);
+
+    if (!isAuthPage && !hasValidRoleToken('admin')) {
+      return <Navigate to="/admin/login" replace />;
+    }
+
+    if (isAuthPage) {
+      return (
+        <main className="role-hub">
+          <header className="role-hub-header">
+            <Link className="role-hub-brand" to="/">The Coffee Club</Link>
+            <Link className="role-hub-home" to="/">Home</Link>
+          </header>
+          <div className="role-portal-body auth-portal-body">
+            <section className="role-portal-content auth-portal-content">
+              <Outlet />
+            </section>
+          </div>
+        </main>
+      );
+    }
+  }
+
+  if (role === 'customer') {
+    const isCustomerAuthPage = ['/customer/login', '/customer/signup'].includes(location.pathname);
+    if (!isCustomerAuthPage && !hasValidRoleToken('customer')) {
+      return <Navigate to="/customer/login" replace />;
+    }
+
+    if (isCustomerAuthPage) {
+      return (
+        <main className="role-hub">
+          <header className="role-hub-header">
+            <Link className="role-hub-brand" to="/">The Coffee Club</Link>
+            <Link className="role-hub-home" to="/">Home</Link>
+          </header>
+          <div className="role-portal-body auth-portal-body">
+            <section className="role-portal-content auth-portal-content">
+              <Outlet />
+            </section>
+          </div>
+        </main>
+      );
+    }
+  }
+
+  if (role === 'rider') {
+    const isRiderAuthPage = ['/rider/login', '/rider/signup'].includes(location.pathname);
+    if (!isRiderAuthPage && !hasValidRoleToken('rider')) {
+      return <Navigate to="/rider/login" replace />;
+    }
+
+    if (isRiderAuthPage) {
+      return (
+        <main className="role-hub">
+          <header className="role-hub-header">
+            <Link className="role-hub-brand" to="/">The Coffee Club</Link>
+            <Link className="role-hub-home" to="/">Home</Link>
+          </header>
+          <div className="role-portal-body auth-portal-body">
+            <section className="role-portal-content auth-portal-content">
+              <Outlet />
+            </section>
+          </div>
+        </main>
+      );
+    }
+  }
 
   if (role !== 'admin') {
     const config = roleForms[role];
@@ -68,7 +159,18 @@ function AdminForms({ role = 'admin' }) {
       <main className="role-hub">
         <header className="role-hub-header">
           <Link className="role-hub-brand" to="/">The Coffee Club</Link>
-          <Link className="role-hub-home" to="/">Home</Link>
+          <div className="d-flex align-items-center gap-3">
+            {(role === 'rider' || role === 'customer') && (
+              <button
+                type="button"
+                className="btn btn-outline-light btn-sm"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            )}
+            <Link className="role-hub-home" to="/">Home</Link>
+          </div>
         </header>
 
         <div className="role-portal-body">
@@ -91,12 +193,6 @@ function AdminForms({ role = 'admin' }) {
     );
   }
 
-  function handleLogout() {
-    sessionStorage.removeItem('adminAuthenticated');
-    sessionStorage.removeItem('adminEmail');
-    navigate('/admin/login');
-  }
-
   return (
     <main className="admin-dashboard">
       <header className="admin-dashboard-header">
@@ -106,7 +202,7 @@ function AdminForms({ role = 'admin' }) {
         <div className="admin-dashboard-header-actions">
           <Link className="admin-home-link" to="/">Home</Link>
           <button className="admin-logout-button" type="button" onClick={handleLogout}>
-            Sign out
+            Logout
           </button>
         </div>
       </header>

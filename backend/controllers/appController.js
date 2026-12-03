@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";//controller file for handling customer and admin operations
+import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 import Admin from "../models/admin.js";//admin model for admin operations
 import Complaint from "../models/complaint.js";
 import Customer from "../models/customer.js";
@@ -6,13 +8,16 @@ import Feedback from "../models/feedback.js";
 import Order from "../models/order.js";
 import Product from "../models/product.js";
 import Reservation from "../models/reservation.js";
+import Rider from "../models/rider.js";
+import { signAccessToken } from "../utils/tokens.js";
 
 
 //read name email and password from request body and create a new customer account in the database. If successful, return a success message. If there is an error (e.g., email already registered), return an error message.
 export const signupCustomer = async (req, res) => {//function to handle customer signup
   try {
     const { name, email, password } = req.body;
-    const customer = new Customer({ name, email, password });
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const customer = new Customer({ name, email, password: hashedPassword });
     await customer.save();
     res.status(201).json({ message: "Customer account created successfully" });
   } catch (error) {
@@ -25,11 +30,15 @@ export const signupCustomer = async (req, res) => {//function to handle customer
 //login customer
 export const loginCustomer = async (req, res) => {   //saving to the database takes time and doesn’t finish immediately.
   try {
-    const customer = await Customer.findOne({ email: req.body.email });
-    if (!customer || customer.password !== req.body.password) {
+    const customer = await Customer.findOne({ email: req.body.email }).select("+password");
+    const validPassword = customer
+      ? await bcrypt.compare(req.body.password, customer.password)
+      : false;
+    if (!customer || !validPassword) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
-    res.json({ message: "Customer login successful" });
+    const token = signAccessToken(customer, "customer");
+    res.json({ message: "Customer login successful", token, role: "customer" });
   } catch (error) {
     console.error("Error logging in customer:", error);
     res.status(500).json({ message: "Unable to log in" });
@@ -41,7 +50,8 @@ export const loginCustomer = async (req, res) => {   //saving to the database ta
 export const signupAdmin = async (req, res) => {
   try {
     const { name, email, password } = req.body;
-    const admin = new Admin({ name, email, password });
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const admin = new Admin({ name, email, password: hashedPassword });
     await admin.save();//save the new admin to the database
     res.status(201).json({ message: "Admin account created successfully" });
   } catch (error) {  //error handling for duplicate email or other issues
@@ -53,13 +63,49 @@ export const signupAdmin = async (req, res) => {
 //admin login
 export const loginAdmin = async (req, res) => {
   try {
-    const admin = await Admin.findOne({ email: req.body.email }); //find the admin in the database by email
-    if (!admin || admin.password !== req.body.password) {  //check if the admin exists and if the password matches
+    const admin = await Admin.findOne({ email: req.body.email }).select("+password"); //find the admin in the database by email
+    const validPassword = admin
+      ? await bcrypt.compare(req.body.password, admin.password)
+      : false;
+    if (!admin || !validPassword) {  //check if the admin exists and if the password matches
       return res.status(401).json({ message: "Invalid email or password" });
     }
-    res.json({ message: "Admin login successful", email: admin.email });
+    const token = signAccessToken(admin, "admin");
+    res.json({ message: "Admin login successful", token, role: "admin", email: admin.email });
   } catch (error) {
     console.error("Error logging in admin:", error);
+    res.status(500).json({ message: "Unable to log in" });
+  }
+};
+
+export const signupRider = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await new Rider({ name, email, password: hashedPassword }).save();
+    res.status(201).json({ message: "Rider account created successfully" });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: "Email already registered" });
+    }
+    console.error("Error creating rider:", error);
+    res.status(400).json({ message: "Unable to create rider account" });
+  }
+};
+
+export const loginRider = async (req, res) => {
+  try {
+    const rider = await Rider.findOne({ email: req.body.email }).select("+password");
+    const validPassword = rider
+      ? await bcrypt.compare(req.body.password, rider.password)
+      : false;
+    if (!rider || !validPassword) {
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+    const token = signAccessToken(rider, "rider");
+    res.json({ message: "Rider login successful", token, role: "rider", email: rider.email });
+  } catch (error) {
+    console.error("Error logging in rider:", error);
     res.status(500).json({ message: "Unable to log in" });
   }
 };
@@ -86,12 +132,26 @@ export const updateAdminProfile = async (req, res) => {
 //create reservation
 export const createReservation = async (req, res) => {
   try {
-    const reservation = new Reservation({ ...req.body, guests: Number(req.body.guests) });  //
+    const reservation = new Reservation({
+      ...req.body,
+      customerId: req.user.id,
+      guests: Number(req.body.guests),
+    });
     await reservation.save();
     res.status(201).json({ message: "Table booked successfully" });
   } catch (error) {
     console.error("Error creating reservation:", error);
     res.status(400).json({ message: "Unable to create reservation" });
+  }
+};
+
+export const getMyReservations = async (req, res) => {
+  try {
+    const reservations = await Reservation.find({ customerId: req.user.id }).sort({ _id: -1 });
+    res.json(reservations);
+  } catch (error) {
+    console.error("Error fetching customer reservations:", error);
+    res.status(500).json({ message: "Unable to fetch your reservations" });
   }
 };
 
@@ -109,6 +169,7 @@ export const createOrder = async (req, res) => {
 
     const order = new Order({ // Prepare a new order record
       orderId: randomUUID(), // Generate a unique order ID
+      customerId: req.user.id,
       name: req.body.name, // Get the customer's name
       productId: product.productId, // Add the product ID
       category: product.productCategory, // Add the product category
@@ -142,6 +203,64 @@ export const getOrders = async (_req, res) => { // Get all orders
   }
 };
 
+export const getRiders = async (_req, res) => {
+  try {
+    const riders = await Rider.find().select("_id name email").sort({ name: 1 });
+    res.json(riders);
+  } catch (error) {
+    console.error("Error fetching riders:", error);
+    res.status(500).json({ message: "Unable to fetch riders" });
+  }
+};
+
+export const getAssignedRiderOrders = async (req, res) => {
+  try {
+    const orders = await Order.find({ assignedRiderId: req.user.id }).sort({ _id: -1 });
+    res.json(orders);
+  } catch (error) {
+    console.error("Error fetching assigned rider orders:", error);
+    res.status(500).json({ message: "Unable to fetch your assigned orders" });
+  }
+};
+
+export const assignOrderToRider = async (req, res) => {
+  try {
+    const { riderId } = req.body;
+    if (typeof riderId !== "string" || !mongoose.isValidObjectId(riderId)) {
+      return res.status(400).json({ message: "Select a valid rider" });
+    }
+
+    const rider = await Rider.findById(riderId).select("_id name email");
+    if (!rider) {
+      return res.status(404).json({ message: "Rider not found" });
+    }
+
+    const order = await Order.findOneAndUpdate(
+      { orderId: req.params.orderId },
+      { assignedRiderId: rider._id.toString() },
+      { new: true, runValidators: true },
+    );
+    if (!order) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+
+    res.json({ message: `Order assigned to ${rider.name}`, order });
+  } catch (error) {
+    console.error("Error assigning order to rider:", error);
+    res.status(500).json({ message: "Unable to assign order" });
+  }
+};
+
+export const getMyOrders = async (req, res) => {
+  try {
+    const orders = await Order.find({ customerId: req.user.id }).sort({ _id: -1 });
+    res.json(orders);
+  } catch (error) {
+    console.error("Error fetching customer orders:", error);
+    res.status(500).json({ message: "Unable to fetch your orders" });
+  }
+};
+
 export const updateOrderStatus = async (req, res) => { // Change an order's status
   try { // Try to update the order
     const order = await Order.findOneAndUpdate(
@@ -161,8 +280,12 @@ export const updateOrderStatus = async (req, res) => { // Change an order's stat
 
 export const pickupOrder = async (req, res) => { // Confirm order pickup
   try { // Try to update the order
+    const orderFilter = { orderId: req.params.orderId };
+    if (req.user.role === "rider") {
+      orderFilter.assignedRiderId = req.user.id;
+    }
     const order = await Order.findOneAndUpdate(
-      { orderId: req.params.orderId }, // Find the order by its URL ID
+      orderFilter, // Riders may update only orders assigned to them.
       { status: "Ready for Delivery", pickup: req.body }, // Set status and save pickup details
       { new: true, runValidators: true }, // Return updated order and validate it
     );
@@ -178,8 +301,12 @@ export const pickupOrder = async (req, res) => { // Confirm order pickup
 
 export const dropOrder = async (req, res) => { // Confirm order delivery
   try { // Try to update the order
+    const orderFilter = { orderId: req.params.orderId };
+    if (req.user.role === "rider") {
+      orderFilter.assignedRiderId = req.user.id;
+    }
     const order = await Order.findOneAndUpdate(
-      { orderId: req.params.orderId }, // Find the order by its URL ID
+      orderFilter, // Riders may update only orders assigned to them.
       { status: "Delivered", delivery: { ...req.body, payment: Number(req.body.payment) } }, // Save delivery details and convert payment to a number
       { new: true, runValidators: true }, // Return updated order and validate it
     );

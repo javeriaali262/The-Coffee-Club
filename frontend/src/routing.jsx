@@ -10,6 +10,8 @@ import CustomerReservation from './components/forms/CustomerReservation.jsx';
 import CustomerPlaceOrder from './components/forms/CustomerPlaceOrder.jsx';
 import CustomerFeedback from './components/forms/CustomerFeedback.jsx';
 import CustomerComplaint from './components/forms/CustomerComplaint.jsx';
+import CustomerViewOrders from './components/forms/CustomerViewOrders.jsx';
+import CustomerViewReservations from './components/forms/CustomerViewReservations.jsx';
 import AdminLogin from './components/forms/AdminLogin.jsx';
 import AdminSignup from './components/forms/AdminSignup.jsx';
 import AdminChangeProfile from './components/forms/AdminChangeProfile.jsx';
@@ -21,6 +23,9 @@ import AdminManageOrders from './components/forms/AdminManageOrders.jsx';
 import AdminManageComplaints from './components/forms/AdminManageComplaints.jsx';
 import RiderPickupOrder from './components/forms/RiderPickupOrder.jsx';
 import RiderDropOrder from './components/forms/RiderDropOrder.jsx';
+import RiderLogin from './components/forms/RiderLogin.jsx';
+import RiderSignup from './components/forms/RiderSignup.jsx';
+import RiderAssignedOrders from './components/forms/RiderAssignedOrders.jsx';
 
 const router = createBrowserRouter([
   {
@@ -52,6 +57,8 @@ const router = createBrowserRouter([
       { path: "signup", element: <CustomerSignup /> },
       { path: "reservation", element: <CustomerReservation /> },
       { path: "place-order", element: <CustomerPlaceOrder /> },
+      { path: "my-reservations", element: <CustomerViewReservations /> },
+      { path: "my-orders", element: <CustomerViewOrders /> },
       { path: "feedback", element: <CustomerFeedback /> },
       { path: "complaint", element: <CustomerComplaint /> },
     ]
@@ -60,7 +67,10 @@ const router = createBrowserRouter([
     path: "/rider",
     element: <AdminForms role="rider" />,
     children: [
-      { index: true, element: <Navigate to="pickup-order" replace /> },
+      { index: true, element: <Navigate to="login" replace /> },
+      { path: "login", element: <RiderLogin /> },
+      { path: "signup", element: <RiderSignup /> },
+      { path: "assigned-orders", element: <RiderAssignedOrders /> },
       { path: "pickup-order", element: <RiderPickupOrder /> },
       { path: "drop-order", element: <RiderDropOrder /> },
     ]

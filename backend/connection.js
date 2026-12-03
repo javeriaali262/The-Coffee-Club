@@ -1,4 +1,5 @@
 import express from "express";
+import "dotenv/config";
 import mongoose from "mongoose";
 import cors from "cors";
 import { dirname, join } from "node:path";
@@ -6,13 +7,22 @@ import { fileURLToPath } from "node:url";
 import productRoutes from "./routes/productRoutes.js";
 import appRoutes from "./routes/appRoutes.js";
 
-const MONGODB_URI =
-  "mongodb+srv://javeriaali262_db_user:1234@cluster0.ypbpwen.mongodb.net/";
+for (const key of ["MONGODB_URI", "JWT_SECRET"]) {
+  if (!process.env[key]) {
+    console.error(`Missing environment variable: ${key}`);
+    process.exit(1);
+  }
+}
+
+const MONGODB_URI = process.env.MONGODB_URI;
 //this is the main entry point of the backend application. It sets up the Express server, connects to MongoDB, and defines the routes for handling product-related requests and other API requests.
 const app = express();
 const backendDirectory = dirname(fileURLToPath(import.meta.url));
 
-app.use(cors()); // frontend and backend can communicate with each other without any issues. It allows requests from different origins to be accepted by the server.
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
+  credentials: true,
+})); // frontend and backend can communicate with each other without any issues.
 app.use(express.json());// give plain data instead of json
 app.use("/uploads", express.static(join(backendDirectory, "uploads")));
 app.use("/add_product", productRoutes);//tells the routes when requests comes from fronted to backend

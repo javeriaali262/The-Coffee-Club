@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { getOrders, pickupOrder } from '../../services/api';
+import { getAssignedRiderOrders, pickupOrder } from '../../services/api';
 
 // Require pickup details while keeping the existing location as the default.
 const pickupOrderSchema = z.object({
@@ -15,11 +15,12 @@ const pickupOrderSchema = z.object({
 function RiderPickupOrder() {
   const [orders, setOrders] = useState([]);
   const [loadError, setLoadError] = useState('');
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     async function loadOrders() {
       try {
-        const result = await getOrders();
+        const result = await getAssignedRiderOrders();
         setOrders(result.data);
       } catch (error) {
         console.error('Error fetching orders:', error);
@@ -47,10 +48,10 @@ function RiderPickupOrder() {
         time: data.time,
         note: data.note,
       });
-      alert(result.data.message);
+      setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
       console.error('Error confirming pickup:', error);
-      alert(error.response?.data?.message || 'Unable to confirm pickup.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to confirm pickup.' });
     }
   }
 
@@ -86,6 +87,7 @@ function RiderPickupOrder() {
           <textarea className="form-control" id="riderPickupNote" rows="3" placeholder="e.g. Order packed properly, 2 items" {...register('note')}></textarea>
           {errors.note && <div className="text-danger">{errors.note.message}</div>}
         </div>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
         <button type="submit" className="btn btn-coffee">Confirm Pickup</button>
       </form>
     </div>

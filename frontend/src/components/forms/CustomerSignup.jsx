@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { Link, useNavigate } from 'react-router-dom';
 import { signupCustomer } from '../../services/api';
 
 // Validate signup fields and report a mismatch on the confirm-password field.
@@ -16,7 +17,9 @@ const signupSchema = z.object({
 });
 
 function CustomerSignup() {
+  const navigate = useNavigate();
   const [showPasswords, setShowPasswords] = useState(false);
+  const [message, setMessage] = useState(null);
   // Register signup fields and provide their Zod validation errors.
   const {
     register,
@@ -27,16 +30,19 @@ function CustomerSignup() {
   async function handleSignup(data) {
     try {
       const result = await signupCustomer(data);
-      alert(result.data.message);
+      setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
       console.error('Error creating customer account:', error);
-      alert(error.response?.data?.message || 'Unable to create customer account.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to create customer account.' });
     }
   }
 
   return (
-    <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
-      <h3 className="mb-4">Customer: Sign Up</h3>
+    <div className="admin-card auth-card mx-auto mb-4">
+      <button type="button" className="btn btn-outline-secondary btn-sm auth-back-button" onClick={() => navigate(-1)}>
+        &larr; Back
+      </button>
+      <h3 className="mb-4 text-center">Customer: Sign Up</h3>
       <form noValidate onSubmit={handleSubmit(handleSignup)}>
         <div className="mb-3">
           <label htmlFor="customerSignupName" className="form-label">Full Name</label>
@@ -62,7 +68,11 @@ function CustomerSignup() {
           <input className="form-check-input" type="checkbox" id="customerSignupShowPassword" checked={showPasswords} onChange={(event) => setShowPasswords(event.target.checked)} />
           <label className="form-check-label" htmlFor="customerSignupShowPassword">Show passwords</label>
         </div>
-        <button type="submit" className="btn btn-coffee">Sign Up</button>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
+        <button type="submit" className="btn btn-coffee d-block mx-auto">Sign Up</button>
+        <p className="text-center mt-3 mb-0">
+          Already have an account? <Link to="/customer/login">Log in</Link>
+        </p>
       </form>
     </div>
   );

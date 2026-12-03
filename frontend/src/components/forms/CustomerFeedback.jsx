@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { createFeedback } from '../../services/api';
@@ -11,6 +12,7 @@ const feedbackSchema = z.object({
 });
 
 function CustomerFeedback() {
+  const [message, setMessage] = useState(null);
   // Connect the feedback fields to the validation schema.
   const {
     register,
@@ -21,10 +23,10 @@ function CustomerFeedback() {
   async function handleFeedbackSubmit(data) {
     try {
       const result = await createFeedback(data);
-      alert(result.data.message);
+      setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
       console.error('Error submitting feedback:', error);
-      alert(error.response?.data?.message || 'Unable to submit feedback.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to submit feedback.' });
     }
   }
 
@@ -54,6 +56,7 @@ function CustomerFeedback() {
           <textarea className="form-control" id="customerFeedbackComment" rows="3" placeholder="Tell us what you think" {...register('comment')}></textarea>
           {errors.comment && <div className="text-danger">{errors.comment.message}</div>}
         </div>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
         <button type="submit" className="btn btn-coffee">Submit</button>
       </form>
     </div>

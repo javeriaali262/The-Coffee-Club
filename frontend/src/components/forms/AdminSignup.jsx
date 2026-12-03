@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { Link, useNavigate } from 'react-router-dom';
 import { signupAdmin } from '../../services/api';
 
 // Validate the signup details and make sure both password fields match.
@@ -16,7 +17,9 @@ const signupSchema = z.object({
 });
 
 function AdminSignup() {
+  const navigate = useNavigate();
   const [showPasswords, setShowPasswords] = useState(false);
+  const [message, setMessage] = useState(null);
   // Register the signup fields and expose Zod validation errors.
   const {
     register,
@@ -27,16 +30,19 @@ function AdminSignup() {
   async function handleSignup(data) {
     try {
       const result = await signupAdmin(data);
-      alert(result.data.message);
+      setMessage({ type: 'success', text: result.data.message });
     } catch (error) {
       console.error('Error creating admin account:', error);
-      alert(error.response?.data?.message || 'Unable to create admin account.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to create admin account.' });
     }
   }
 
   return (
-    <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
-      <h3 className="mb-4">Admin: Sign Up</h3>
+    <div className="admin-card auth-card mx-auto mb-4">
+      <button type="button" className="btn btn-outline-secondary btn-sm auth-back-button" onClick={() => navigate(-1)}>
+        &larr; Back
+      </button>
+      <h3 className="mb-4 text-center">Admin: Sign Up</h3>
       <form noValidate onSubmit={handleSubmit(handleSignup)}>
         <div className="mb-3">
           <label htmlFor="adminSignupName" className="form-label">Full Name</label>
@@ -62,7 +68,11 @@ function AdminSignup() {
           <input className="form-check-input" type="checkbox" id="adminSignupShowPassword" checked={showPasswords} onChange={(event) => setShowPasswords(event.target.checked)} />
           <label className="form-check-label" htmlFor="adminSignupShowPassword">Show passwords</label>
         </div>
-        <button type="submit" className="btn btn-coffee">Create Account</button>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
+        <button type="submit" className="btn btn-coffee d-block mx-auto">Create Account</button>
+        <p className="text-center mt-3 mb-0">
+          Already have an account? <Link to="/admin/login">Log in</Link>
+        </p>
       </form>
     </div>
   );

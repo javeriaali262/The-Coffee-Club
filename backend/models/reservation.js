@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 const reservationSchema = new mongoose.Schema({
+  customerId: { type: String, index: true },
   name: { type: String, required: true },
   phone: { type: String, required: true },
   date: { type: String, required: true },

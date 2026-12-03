@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
@@ -15,6 +16,7 @@ const loginSchema = z.object({
 function AdminLogin() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [message, setMessage] = useState(null);
   // Validate login inputs before running the existing navigation action.
   const {
     register,
@@ -25,18 +27,27 @@ function AdminLogin() {
   async function handleLogin(data) {
     try {
       const result = await loginAdmin(data);
+      localStorage.setItem("token", result.data.token);
+      localStorage.setItem("role", result.data.role);
       sessionStorage.setItem('adminAuthenticated', 'true');
       sessionStorage.setItem('adminEmail', result.data.email);
       navigate('/admin');
     } catch (error) {
       console.error('Error logging in admin:', error);
-      alert(error.response?.data?.message || 'Unable to log in.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to log in.' });
     }
   }
 
   return (
-    <div className="admin-card mx-auto mb-4" style={{ maxWidth: '500px' }}>
-      <h3 className="mb-4">Admin: Login</h3>
+    <div className="admin-card auth-card mx-auto mb-4">
+      <button
+        type="button"
+        className="btn btn-outline-secondary btn-sm auth-back-button"
+        onClick={() => navigate(-1)}
+      >
+        &larr; Back
+      </button>
+      <h3 className="mb-4 text-center">Admin: Login</h3>
       <form noValidate onSubmit={handleSubmit(handleLogin)}>
         <div className="mb-3">
           <label htmlFor="adminLoginEmail" className="form-label">Email</label>
@@ -52,7 +63,11 @@ function AdminLogin() {
           <input className="form-check-input" type="checkbox" id="adminLoginShowPassword" checked={showPassword} onChange={(event) => setShowPassword(event.target.checked)} />
           <label className="form-check-label" htmlFor="adminLoginShowPassword">Show password</label>
         </div>
-        <button type="submit" className="btn btn-coffee">Login</button>
+        {message && <div className="text-danger mb-3" role="alert">{message.text}</div>}
+        <button type="submit" className="btn btn-coffee d-block mx-auto">Login</button>
+        <p className="text-center mt-3 mb-0">
+          Need an admin account? <Link to="/admin/signup">Sign up</Link>
+        </p>
       </form>
     </div>
   );

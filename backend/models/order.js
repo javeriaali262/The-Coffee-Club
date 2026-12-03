@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 
 const orderSchema = new mongoose.Schema({
   orderId: { type: String, required: true, unique: true },
+  customerId: { type: String, index: true },
+  assignedRiderId: { type: String, default: null, index: true },
   name: { type: String, required: true },
   productId: { type: String, required: true },
   category: { type: String, required: true },

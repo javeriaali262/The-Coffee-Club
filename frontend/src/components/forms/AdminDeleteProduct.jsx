@@ -12,6 +12,7 @@ const deleteProductSchema = z.object({
 function AdminDeleteProduct() {
   const [products, setProducts] = useState([]);
   const [loadError, setLoadError] = useState('');
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     async function loadProducts() {
@@ -42,11 +43,11 @@ function AdminDeleteProduct() {
       setProducts((currentProducts) =>
         currentProducts.filter((product) => product.productId !== data.productId)
       );
-      alert(result.data.message);
+      setMessage({ type: 'success', text: result.data.message });
       reset();
     } catch (error) {
       console.error('Error deleting product:', error);
-      alert(error.response?.data?.message || 'Unable to delete product.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to delete product.' });
     }
   }
 
@@ -66,6 +67,7 @@ function AdminDeleteProduct() {
           {errors.productId && <div className="text-danger">{errors.productId.message}</div>}
           <div id="adminDeleteHelp" className="form-text">Choose the product you want to remove from the menu.</div>
         </div>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
         <div className="delete-warning">⚠️ This action cannot be undone!</div>
         <button type="submit" className="btn btn-danger">Delete Product</button>
       </form>

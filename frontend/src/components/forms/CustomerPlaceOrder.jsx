@@ -16,6 +16,7 @@ const orderSchema = z.object({
 function CustomerPlaceOrder() {
   const [products, setProducts] = useState([]);
   const [loadError, setLoadError] = useState('');
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     async function loadProducts() {
@@ -41,10 +42,10 @@ function CustomerPlaceOrder() {
   async function handleOrderSubmit(data) {
     try {
       const result = await createOrder(data);
-      alert(`${result.data.message}. Order ID: ${result.data.order.orderId}`);
+      setMessage({ type: 'success', text: `${result.data.message}. Order ID: ${result.data.order.orderId}` });
     } catch (error) {
       console.error('Error placing order:', error);
-      alert(error.response?.data?.message || 'Unable to place order.');
+      setMessage({ type: 'danger', text: error.response?.data?.message || 'Unable to place order.' });
     }
   }
 
@@ -90,6 +91,7 @@ function CustomerPlaceOrder() {
           </select>
           {errors.payment && <div className="text-danger">{errors.payment.message}</div>}
         </div>
+        {message && <div className={message.type === 'success' ? 'text-success mb-3' : 'text-danger mb-3'} role="alert">{message.text}</div>}
         <button type="submit" className="btn btn-coffee">Place Order</button>
       </form>
     </div>
