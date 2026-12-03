@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";//controller file for handling customer and admin operations
-import bcrypt from "bcryptjs";
+import bcrypt from "bcryptjs"; //for hashing
 import mongoose from "mongoose";
 import Admin from "../models/admin.js";//admin model for admin operations
 import Complaint from "../models/complaint.js";
